@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angkringan Sego – Cita Rasa Nusantara dengan Sentuhan Modern</title>
+  <meta name="description" content="Angkringan Sego – Sajian tradisional nusantara dengan suasana hangat dan modern di jantung kota." />
+
+  <!-- Fonts: Playfair Display (editorial) + DM Sans (clean) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ============================================================
+       CSS VARIABLES
+    ============================================================ */
+    :root {
+      --brown-dark:   #3e2c23;
+      --brown-mid:    #5c3d2e;
+      --brown-light:  #8b6347;
+      --cream:        #f5e6d3;
+      --cream-deep:   #ecdcc8;
+      --cream-pale:   #fdf6ee;
+      --gold:         #c9932a;
+      --gold-light:   #e8b86d;
+      --gold-dim:     rgba(201,147,42,.15);
+      --orange:       #d4622a;
+      --black:        #121212;
+      --black-card:   #1c1410;
+      --text-dark:    #1e120c;
+      --text-body:    #4a3728;
+      --text-muted:   #8a6e5c;
+      --white:        #ffffff;
+      --radius:       14px;
+      --radius-sm:    8px;
+      --trans:        0.4s cubic-bezier(.4,0,.2,1);
+      --trans-fast:   0.25s cubic-bezier(.4,0,.2,1);
+      --shadow:       0 8px 40px rgba(62,44,35,.2);
+      --shadow-card:  0 4px 24px rgba(62,44,35,.12);
+      --shadow-hover: 0 16px 48px rgba(62,44,35,.28);
+      --font-display: 'Playfair Display', serif;
+      --font-body:    'DM Sans', sans-serif;
+    }
+
+    /* ============================================================
+       RESET & BASE
+    ============================================================ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--cream-pale);
+      color: var(--text-body);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.loading { overflow: hidden; }
+
+    a { color: inherit; text-decoration: none; }
+    ul { list-style: none; }
+    img { display: block; max-width: 100%; }
+    button { cursor: pointer; font-family: var(--font-body); border: none; background: none; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--cream); }
+    ::-webkit-scrollbar-thumb { background: var(--brown-light); border-radius: 3px; }
+
+    /* ============================================================
+       SPLASH SCREEN
+    ============================================================ */
+    #splash {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--black);
+      overflow: hidden;
+    }
+
+    #splash.exit {
+      animation: splashExit 0.8s 0.2s cubic-bezier(.76,0,.24,1) forwards;
+    }
+
+    @keyframes splashExit {
+      0%   { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.04); pointer-events: none; visibility: hidden; }
+    }
+
+    .splash-bg {
+      position: absolute; inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1600&auto=format&fit=crop&q=80');
+      background-size: cover; background-position: center;
+      animation: splashZoom 8s ease-out forwards;
+      transform-origin: center;
+    }
+
+    @keyframes splashZoom {
+      from { transform: scale(1.12); }
+      to   { transform: scale(1.0); }
+    }
+
+    .splash-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(18,12,6,.72) 0%,
+        rgba(18,12,6,.55) 40%,
+        rgba(18,12,6,.78) 100%
+      );
+    }
+
+    .splash-content {
+      position: relative; z-index: 2;
+      text-align: center; padding: 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+
+    .splash-tagline {
+      font-family: var(--font-body);
+      font-size: .78rem; font-weight: 500;
+      letter-spacing: 5px; text-transform: uppercase;
+      color: var(--gold-light);
+      opacity: 0;
+      animation: slideUpFade .8s .5s ease forwards;
+    }
+
+    .splash-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 8vw, 5.5rem);
+      font-weight: 900; line-height: 1.05;
+      color: var(--white);
+      letter-spacing: -1px;
+      opacity: 0;
+      animation: slideUpFade .9s .75s ease forwards;
+    }
+
+    .splash-title em { color: var(--gold-light); font-style: italic; }
+
+    .splash-sub {
+      font-size: clamp(.88rem, 2vw, 1rem);
+      font-weight: 300; letter-spacing: 1.5px;
+      color: rgba(245,230,211,.8);
+      opacity: 0;
+      animation: slideUpFade .9s 1s ease forwards;
+    }
+
+    .splash-divider {
+      width: 56px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0;
+      animation: slideUpFade .8s 1.2s ease forwards;
+    }
+
+    .splash-btn {
+      margin-top: 8px;
+      padding: 16px 44px;
+      background: transparent;
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      font-family: var(--font-body);
+      font-size: .9rem; font-weight: 500;
+      letter-spacing: 2px; text-transform: uppercase;
+      border-radius: 50px;
+      transition: var(--trans);
+      opacity: 0;
+      animation: slideUpFade .8s 1.4s ease forwards;
+      position: relative; overflow: hidden;
+    }
+
+    .splash-btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--gold);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .4s ease;
+    }
+
+    .splash-btn span { position: relative; z-index: 1; }
+
+    .splash-btn:hover::before { transform: scaleX(1); }
+    .splash-btn:hover { color: var(--black); letter-spacing: 3px; }
+
+    /* Scroll indicator */
+    .splash-scroll {
+      position: absolute; bottom: 32px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0;
+      animation: slideUpFade .8s 1.8s ease forwards;
+    }
+
+    .splash-scroll-text {
+      font-size: .7rem; letter-spacing: 3px;
+      color: rgba(245,230,211,.5); text-transform: uppercase;
+    }
+
+    .scroll-mouse {
+      width: 22px; height: 36px;
+      border: 1.5px solid rgba(245,230,211,.35);
+      border-radius: 12px;
+      display: flex; justify-content: center; padding-top: 6px;
+    }
+
+    .scroll-dot {
+      width: 3px; height: 8px;
+      background: var(--gold-light);
+      border-radius: 2px;
+      animation: scrollBounce 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scrollBounce {
+      0%,100% { transform: translateY(0); opacity: 1; }
+      50%      { transform: translateY(8px); opacity: .3; }
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       MAIN SITE WRAPPER
+    ============================================================ */
+    #site {
+      opacity: 0;
+      transition: opacity .6s ease;
+    }
+
+    #site.visible { opacity: 1; }
+
+    /* ============================================================
+       NAVBAR
+    ============================================================ */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 900;
+      padding: 0 48px;
+      height: 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background var(--trans), backdrop-filter var(--trans), box-shadow var(--trans), height var(--trans);
+      background: transparent;
+    }
+
+    #navbar.scrolled {
+      background: rgba(62,44,35,.97);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 2px 32px rgba(0,0,0,.3);
+      height: 64px;
+    }
+
+    .nav-brand {
+      display: flex; flex-direction: column; line-height: 1;
+      cursor: pointer;
+    }
+
+    .nav-brand-main {
+      font-family: var(--font-display);
+      font-size: 1.35rem; font-weight: 700;
+      color: var(--white);
+      letter-spacing: .5px;
+    }
+
+    .nav-brand-sub {
+      font-size: .65rem; letter-spacing: 3px;
+      color: var(--gold-light); text-transform: uppercase;
+      font-weight: 300; margin-top: 1px;
+    }
+
+    .nav-links {
+      display: flex; gap: 36px; align-items: center;
+    }
+
+    .nav-links a {
+      font-size: .82rem; font-weight: 500;
+      color: rgba(255,255,255,.75); letter-spacing: .5px;
+      transition: color var(--trans-fast);
+      position: relative; padding-bottom: 2px;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px;
+      background: var(--gold-light);
+      transition: width var(--trans);
+    }
+
+    .nav-links a:hover { color: var(--gold-light); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta {
+      padding: 9px 24px !important;
+      border: 1px solid var(--gold) !important;
+      border-radius: 50px;
+      color: var(--gold-light) !important;
+      transition: var(--trans) !important;
+    }
+
+    .nav-cta:hover {
+      background: var(--gold) !important;
+      color: var(--black) !important;
+    }
+
+    .nav-cta::after { display: none !important; }
+
+    /* Hamburger */
+    .nav-hamburger {
+      display: none; flex-direction: column; gap: 6px;
+      padding: 4px; background: none; border: none; cursor: pointer;
+    }
+
+    .nav-hamburger span {
+      display: block; width: 26px; height: 1.5px;
+      background: var(--white); border-radius: 2px;
+      transition: var(--trans);
+    }
+
+    .nav-hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* Mobile drawer */
+    .nav-drawer {
+      display: none; position: fixed;
+      top: 64px; left: 0; right: 0;
+      background: rgba(39,25,16,.97);
+      backdrop-filter: blur(20px);
+      padding: 28px 24px;
+      border-bottom: 1px solid rgba(201,147,42,.2);
+      flex-direction: column; gap: 0;
+      z-index: 899;
+    }
+
+    .nav-drawer.open { display: flex; animation: drawerSlide .3s ease; }
+
+    @keyframes drawerSlide {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .nav-drawer a {
+      font-size: 1rem; color: rgba(245,230,211,.8);
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(201,147,42,.12);
+      transition: color var(--trans-fast), padding-left var(--trans-fast);
+      letter-spacing: .5px;
+    }
+
+    .nav-drawer a:hover { color: var(--gold-light); padding-left: 8px; }
+
+    /* ============================================================
+       HERO / MAIN HEADER
+    ============================================================ */
+    #hero {
+      min-height: 100vh; position: relative;
+      display: flex; align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1800&auto=format&fit=crop&q=85');
+      background-size: cover; background-position: center 30%;
+      transform: scale(1.05);
+      transition: transform 12s ease-out;
+    }
+
+    .hero-bg.loaded { transform: scale(1); }
+
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(
+        170deg,
+        rgba(18,12,6,.4) 0%,
+        rgba(18,12,6,.2) 40%,
+        rgba(18,12,6,.75) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 80px 60px 80px;
+      max-width: 760px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: .72rem; font-weight: 500;
+      letter-spacing: 4px; text-transform: uppercase;
+      color: var(--gold-light); margin-bottom: 20px;
+      opacity: 0; animation: slideUpFade .8s .3s ease forwards;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: block; width: 36px; height: 1px;
+      background: var(--gold);
+    }
+
+    .hero-heading {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 6vw, 5.2rem);
+      font-weight: 900; line-height: 1.06;
+      color: var(--white);
+      letter-spacing: -1px; margin-bottom: 22px;
+      opacity: 0; animation: slideUpFade .9s .5s ease forwards;
+    }
+
+    .hero-heading em { color: var(--gold-light); font-style: italic; }
+
+    .hero-desc {
+      font-size: 1.05rem; font-weight: 300; line-height: 1.8;
+      color: rgba(255,255,255,.72); max-width: 480px;
+      margin-bottom: 36px;
+      opacity: 0; animation: slideUpFade .9s .7s ease forwards;
+    }
+
+    .hero-cta {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      opacity: 0; animation: slideUpFade .8s .9s ease forwards;
+    }
+
+    /* ============================================================
+       BUTTONS
+    ============================================================ */
+    .btn {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 14px 32px;
+      border-radius: 50px;
+      font-size: .88rem; font-weight: 600;
+      letter-spacing: .5px;
+      transition: var(--trans);
+      position: relative; overflow: hidden;
+      cursor: pointer;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: var(--black);
+      box-shadow: 0 0 24px rgba(201,147,42,.35);
+    }
+
+    .btn-gold:hover {
+      background: var(--gold-light);
+      transform: translateY(-3px);
+      box-shadow: 0 0 36px rgba(201,147,42,.5);
+    }
+
+    .btn-outline-light {
+      background: transparent;
+      border: 1.5px solid rgba(255,255,255,.45);
+      color: var(--white);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255,255,255,.1);
+      border-color: var(--white);
+      transform: translateY(-3px);
+    }
+
+    .btn-brown {
+      background: var(--brown-dark);
+      color: var(--cream);
+      box-shadow: var(--shadow-card);
+    }
+
+    .btn-brown:hover {
+      background: var(--brown-mid);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* Ripple */
+    .ripple {
+      position: absolute; border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim .5s linear;
+      background: rgba(255,255,255,.22);
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim { to { transform: scale(4); opacity: 0; } }
+
+    /* ============================================================
+       SECTION LAYOUT HELPERS
+    ============================================================ */
+    .section { padding: 100px 48px; }
+
+    .section-inner { max-width: 1280px; margin: 0 auto; }
+
+    .section-eyebrow {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-size: .72rem; font-weight: 600;
+      letter-spacing: 4px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 14px;
+    }
+
+    .section-eyebrow::before {
+      content: '';
+      display: block; width: 24px; height: 1.5px;
+      background: var(--gold); border-radius: 1px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700; line-height: 1.15;
+      color: var(--brown-dark); margin-bottom: 14px;
+    }
+
+    .section-title em { color: var(--orange); font-style: italic; }
+
+    .section-sub {
+      font-size: .95rem; font-weight: 300;
+      color: var(--text-muted); max-width: 520px;
+      line-height: 1.8; margin-bottom: 56px;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    .reveal-left  { opacity: 0; transform: translateX(-36px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal-right { opacity: 0; transform: translateX(36px);  transition: opacity .7s ease, transform .7s ease; }
+    .reveal-left.visible, .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+    /* ============================================================
+       FEATURE STRIP (below hero)
+    ============================================================ */
+    .feature-strip {
+      background: var(--brown-dark);
+      padding: 28px 48px;
+    }
+
+    .feature-strip-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; gap: 0;
+      justify-content: space-between;
+    }
+
+    .feature-item {
+      display: flex; align-items: center; gap: 14px;
+      flex: 1; min-width: 180px;
+      padding: 8px 20px;
+      border-right: 1px solid rgba(245,230,211,.12);
+    }
+
+    .feature-item:last-child { border: none; }
+
+    .feature-icon {
+      width: 44px; height: 44px;
+      background: var(--gold-dim);
+      border: 1px solid rgba(201,147,42,.3);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .feature-icon svg { width: 20px; height: 20px; stroke: var(--gold-light); }
+
+    .feature-label {
+      font-size: .7rem; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--gold-light); line-height: 1.2;
+    }
+
+    .feature-desc {
+      font-size: .8rem; color: rgba(245,230,211,.55);
+      font-weight: 300; margin-top: 2px;
+    }
+
+    /* ============================================================
+       ABOUT SECTION
+    ============================================================ */
+    #about { background: var(--cream-pale); }
+
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+    }
+
+    .about-img-wrap {
+      position: relative; border-radius: var(--radius);
+      overflow: hidden; aspect-ratio: 4/5;
+    }
+
+    .about-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .8s ease;
+    }
+
+    .about-img-wrap:hover img { transform: scale(1.04); }
+
+    /* Decorative badge over image */
+    .about-badge {
+      position: absolute; bottom: 28px; left: 28px;
+      background: var(--brown-dark);
+      padding: 16px 20px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--gold);
+    }
+
+    .about-badge-num {
+      font-family: var(--font-display);
+      font-size: 1.8rem; font-weight: 900;
+      color: var(--gold-light); line-height: 1;
+    }
+
+    .about-badge-label {
+      font-size: .72rem; letter-spacing: 2px;
+      color: rgba(245,230,211,.6); text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .about-text { display: flex; flex-direction: column; gap: 20px; }
+
+    .about-body {
+      font-size: .97rem; line-height: 1.85;
+      color: var(--text-body); font-weight: 300;
+    }
+
+    .about-body strong { color: var(--brown-dark); font-weight: 600; }
+
+    .about-pillars {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 14px; margin-top: 12px;
+    }
+
+    .pillar {
+      background: var(--cream);
+      border: 1px solid var(--cream-deep);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      transition: var(--trans);
+    }
+
+    .pillar:hover {
+      background: var(--white);
+      border-color: rgba(201,147,42,.4);
+      box-shadow: var(--shadow-card);
+      transform: translateY(-3px);
+    }
+
+    .pillar-icon { font-size: 1.4rem; margin-bottom: 8px; }
+    .pillar-title { font-weight: 700; font-size: .88rem; color: var(--brown-dark); }
+    .pillar-desc  { font-size: .78rem; color: var(--text-muted); margin-top: 4px; line-height: 1.6; }
+
+    /* ============================================================
+       MENU SECTION
+    ============================================================ */
+    #menu { background: var(--cream); }
+
+    .menu-tabs {
+      display: flex; gap: 8px; margin-bottom: 48px; flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 22px;
+      border-radius: 50px;
+      font-size: .82rem; font-weight: 600;
+      color: var(--text-muted);
+      background: var(--white);
+      border: 1px solid var(--cream-deep);
+      transition: var(--trans);
+      cursor: pointer; letter-spacing: .5px;
+    }
+
+    .tab-btn.active {
+      background: var(--brown-dark);
+      color: var(--gold-light);
+      border-color: var(--brown-dark);
+      box-shadow: 0 4px 16px rgba(62,44,35,.25);
+    }
+
+    .tab-btn:hover:not(.active) {
+      border-color: var(--brown-light);
+      color: var(--brown-dark);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .menu-card {
+      background: var(--white);
+      border: 1px solid var(--cream-deep);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: var(--trans);
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow-card);
+    }
+
+    .menu-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(201,147,42,.3);
+    }
+
+    .menu-card-img {
+      width: 100%; height: 220px;
+      overflow: hidden; position: relative;
+    }
+
+    .menu-card-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .6s ease;
+    }
+
+    .menu-card:hover .menu-card-img img { transform: scale(1.08); }
+
+    .menu-card-badge {
+      position: absolute; top: 14px; left: 14px;
+      background: var(--brown-dark);
+      color: var(--gold-light);
+      font-size: .68rem; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      padding: 4px 12px; border-radius: 50px;
+    }
+
+    .menu-card-body {
+      padding: 22px;
+      display: flex; flex-direction: column; gap: 8px; flex: 1;
+    }
+
+    .menu-card-name {
+      font-family: var(--font-display);
+      font-size: 1.15rem; font-weight: 700;
+      color: var(--brown-dark);
+    }
+
+    .menu-card-desc {
+      font-size: .83rem; color: var(--text-muted);
+      line-height: 1.65; font-weight: 300; flex: 1;
+    }
+
+    .menu-card-footer {
+      display: flex; align-items: center;
+      justify-content: space-between; gap: 12px;
+      margin-top: 16px; padding-top: 16px;
+      border-top: 1px solid var(--cream-deep);
+    }
+
+    .menu-price {
+      font-family: var(--font-display);
+      font-size: 1.15rem; font-weight: 700; color: var(--orange);
+    }
+
+    .btn-pesan {
+      padding: 9px 20px;
+      background: var(--brown-dark);
+      color: var(--cream);
+      border-radius: 50px;
+      font-size: .78rem; font-weight: 600;
+      letter-spacing: .5px;
+      transition: var(--trans);
+      white-space: nowrap;
+      position: relative; overflow: hidden;
+    }
+
+    .btn-pesan:hover {
+      background: var(--gold);
+      color: var(--black);
+      transform: translateY(-2px);
+    }
+
+    /* Hidden menu card for filtering */
+    .menu-card.hidden {
+      display: none;
+    }
+
+    /* ============================================================
+       RESERVASI
+    ============================================================ */
+    #reservasi {
+      background: var(--brown-dark);
+      position: relative; overflow: hidden;
+    }
+
+    #reservasi::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=1200&auto=format&fit=crop&q=70');
+      background-size: cover; background-position: center;
+      opacity: .08;
+    }
+
+    #reservasi .section-title { color: var(--cream); }
+    #reservasi .section-eyebrow { color: var(--gold-light); }
+    #reservasi .section-sub { color: rgba(245,230,211,.55); }
+
+    .reservasi-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;
+      position: relative; z-index: 1;
+    }
+
+    .reservasi-info { display: flex; flex-direction: column; gap: 28px; }
+
+    .reservasi-feature {
+      display: flex; align-items: flex-start; gap: 16px;
+    }
+
+    .res-feat-icon {
+      width: 48px; height: 48px; flex-shrink: 0;
+      background: var(--gold-dim);
+      border: 1px solid rgba(201,147,42,.25);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .res-feat-icon svg { width: 22px; height: 22px; stroke: var(--gold-light); }
+
+    .res-feat-title {
+      font-weight: 700; color: var(--cream); font-size: .9rem;
+      margin-bottom: 4px;
+    }
+
+    .res-feat-desc {
+      font-size: .82rem; color: rgba(245,230,211,.5); line-height: 1.65;
+    }
+
+    /* Form */
+    .res-form-wrap {
+      background: rgba(245,230,211,.05);
+      border: 1px solid rgba(245,230,211,.12);
+      border-radius: var(--radius);
+      padding: 36px;
+      backdrop-filter: blur(10px);
+    }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-full { grid-column: 1 / -1; }
+    .form-group { display: flex; flex-direction: column; gap: 7px; }
+
+    .form-label {
+      font-size: .78rem; font-weight: 600;
+      color: rgba(245,230,211,.7); letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+
+    .form-label span { color: var(--gold-light); }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      padding: 12px 16px;
+      background: rgba(245,230,211,.07);
+      border: 1px solid rgba(245,230,211,.18);
+      border-radius: var(--radius-sm);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: .9rem;
+      outline: none;
+      transition: border-color var(--trans), box-shadow var(--trans);
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(201,147,42,.18);
+    }
+
+    .form-input::placeholder, .form-textarea::placeholder { color: rgba(245,230,211,.3); }
+
+    .form-select { appearance: none; cursor: pointer; }
+    .form-select option { background: #3e2c23; color: var(--cream); }
+
+    .form-textarea { resize: vertical; min-height: 88px; }
+
+    .form-input.error, .form-select.error, .form-textarea.error {
+      border-color: #e05c5c !important;
+      box-shadow: 0 0 0 3px rgba(224,92,92,.15) !important;
+    }
+
+    .form-submit {
+      width: 100%; margin-top: 8px;
+      padding: 14px;
+      background: var(--gold);
+      color: var(--black);
+      font-weight: 700; font-size: .92rem; letter-spacing: 1px;
+      border-radius: var(--radius-sm);
+      transition: var(--trans);
+      position: relative; overflow: hidden;
+    }
+
+    .form-submit:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(201,147,42,.4);
+    }
+
+    .form-success {
+      display: none;
+      background: rgba(16,185,129,.1);
+      border: 1px solid rgba(16,185,129,.35);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      color: #6ee7b7;
+      font-size: .88rem; font-weight: 500;
+      align-items: center; gap: 10px;
+      margin-top: 14px;
+      animation: slideUpFade .4s ease;
+    }
+
+    .form-success.show { display: flex; }
+
+    /* ============================================================
+       GALERI
+    ============================================================ */
+    #galeri { background: var(--cream-pale); }
+
+    .galeri-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 16px;
+    }
+
+    .galeri-item {
+      position: relative; border-radius: var(--radius);
+      overflow: hidden; cursor: pointer;
+    }
+
+    .galeri-item.tall { grid-row: span 2; }
+
+    .galeri-item img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transition: transform .6s ease;
+      min-height: 240px;
+    }
+
+    .galeri-item.tall img { min-height: 100%; }
+
+    .galeri-item:hover img { transform: scale(1.06); }
+
+    .galeri-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(39,20,8,.7), transparent 50%);
+      opacity: 0; transition: opacity var(--trans);
+      display: flex; align-items: flex-end; padding: 20px;
+    }
+
+    .galeri-item:hover .galeri-overlay { opacity: 1; }
+
+    .galeri-caption {
+      font-size: .82rem; font-weight: 500;
+      color: var(--cream); letter-spacing: .5px;
+    }
+
+    /* ============================================================
+       TESTIMONIAL
+    ============================================================ */
+    #testimoni {
+      background: var(--black-card);
+      padding: 90px 48px;
+    }
+
+    #testimoni .section-title { color: var(--cream); }
+    #testimoni .section-eyebrow { color: var(--gold-light); }
+
+    .testi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+
+    .testi-card {
+      background: rgba(245,230,211,.04);
+      border: 1px solid rgba(245,230,211,.1);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: var(--trans);
+    }
+
+    .testi-card:hover {
+      background: rgba(245,230,211,.08);
+      border-color: rgba(201,147,42,.3);
+      transform: translateY(-4px);
+    }
+
+    .testi-stars { color: var(--gold-light); font-size: 1rem; letter-spacing: 2px; margin-bottom: 14px; }
+
+    .testi-text {
+      font-family: var(--font-display);
+      font-size: 1rem; font-style: italic;
+      color: rgba(245,230,211,.75);
+      line-height: 1.75; margin-bottom: 20px;
+    }
+
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+
+    .testi-avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      overflow: hidden; flex-shrink: 0;
+      border: 2px solid rgba(201,147,42,.3);
+    }
+
+    .testi-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .testi-name { font-weight: 600; font-size: .88rem; color: var(--cream); }
+    .testi-role { font-size: .76rem; color: rgba(245,230,211,.4); margin-top: 2px; }
+
+    /* ============================================================
+       KONTAK
+    ============================================================ */
+    #kontak { background: var(--cream); }
+
+    .kontak-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+    }
+
+    .kontak-items { display: flex; flex-direction: column; gap: 20px; }
+
+    .kontak-item {
+      display: flex; align-items: flex-start; gap: 16px;
+      padding: 20px;
+      background: var(--white);
+      border: 1px solid var(--cream-deep);
+      border-radius: var(--radius-sm);
+      transition: var(--trans);
+    }
+
+    .kontak-item:hover {
+      border-color: rgba(201,147,42,.4);
+      box-shadow: var(--shadow-card);
+      transform: translateY(-2px);
+    }
+
+    .kontak-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      background: var(--gold-dim);
+      border: 1px solid rgba(201,147,42,.25);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .kontak-icon svg { width: 20px; height: 20px; stroke: var(--gold); }
+
+    .kontak-label { font-size: .75rem; font-weight: 700; color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .kontak-value { font-weight: 500; color: var(--brown-dark); font-size: .92rem; line-height: 1.6; }
+
+    .btn-wa {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 28px;
+      background: #25d366;
+      color: #fff; font-weight: 600; font-size: .9rem;
+      border-radius: 50px;
+      box-shadow: 0 4px 20px rgba(37,211,102,.3);
+      transition: var(--trans);
+      margin-top: 8px;
+    }
+
+    .btn-wa:hover {
+      background: #1db954;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px rgba(37,211,102,.45);
+    }
+
+    .btn-wa svg { width: 20px; height: 20px; fill: #fff; }
+
+    .kontak-map {
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--cream-deep);
+      box-shadow: var(--shadow-card);
+    }
+
+    .kontak-map iframe {
+      display: block; width: 100%; height: 420px; border: none;
+    }
+
+    /* ============================================================
+       FOOTER
+    ============================================================ */
+    #footer {
+      background: var(--black);
+      padding: 60px 48px 28px;
+    }
+
+    .footer-inner { max-width: 1280px; margin: 0 auto; }
+
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px; padding-bottom: 48px;
+      border-bottom: 1px solid rgba(245,230,211,.08);
+      margin-bottom: 28px;
+    }
+
+    .footer-brand { display: flex; flex-direction: column; gap: 14px; }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem; font-weight: 700;
+      color: var(--white); letter-spacing: .5px;
+    }
+
+    .footer-logo em { color: var(--gold-light); font-style: italic; }
+
+    .footer-tagline {
+      font-size: .85rem; color: rgba(245,230,211,.45);
+      line-height: 1.75; font-weight: 300; max-width: 260px;
+    }
+
+    .footer-socials { display: flex; gap: 10px; margin-top: 6px; }
+
+    .social-btn {
+      width: 38px; height: 38px;
+      background: rgba(245,230,211,.06);
+      border: 1px solid rgba(245,230,211,.1);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      transition: var(--trans);
+    }
+
+    .social-btn svg { width: 16px; height: 16px; fill: rgba(245,230,211,.5); transition: fill var(--trans-fast); }
+
+    .social-btn:hover {
+      background: var(--gold-dim);
+      border-color: rgba(201,147,42,.4);
+      transform: translateY(-2px);
+    }
+
+    .social-btn:hover svg { fill: var(--gold-light); }
+
+    .footer-col h4 {
+      font-size: .78rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: rgba(245,230,211,.6); margin-bottom: 18px;
+    }
+
+    .footer-links { display: flex; flex-direction: column; gap: 10px; }
+
+    .footer-links a {
+      font-size: .85rem; color: rgba(245,230,211,.4);
+      transition: color var(--trans-fast);
+    }
+
+    .footer-links a:hover { color: var(--gold-light); }
+
+    .footer-bottom {
+      display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+
+    .footer-copy { font-size: .78rem; color: rgba(245,230,211,.3); }
+    .footer-copy span { color: var(--gold-light); }
+
+    /* ============================================================
+       TOAST NOTIFICATION
+    ============================================================ */
+    #toast {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--brown-dark);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      padding: 12px 24px; border-radius: 50px;
+      font-size: .88rem; font-weight: 500;
+      z-index: 9000;
+      transition: transform .45s cubic-bezier(.34,1.56,.64,1);
+      white-space: nowrap;
+    }
+
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ============================================================
+       RESPONSIVE – TABLET
+    ============================================================ */
+    @media (max-width: 1024px) {
+      .section { padding: 80px 32px; }
+      .feature-strip { padding: 24px 32px; }
+      #navbar { padding: 0 32px; }
+      .hero-content { padding: 80px 32px 60px; }
+      .menu-grid { grid-template-columns: repeat(2, 1fr); }
+      .about-grid { gap: 48px; }
+      .reservasi-inner { grid-template-columns: 1fr; gap: 48px; }
+      .testi-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 36px; }
+    }
+
+    /* ============================================================
+       RESPONSIVE – MOBILE
+    ============================================================ */
+    @media (max-width: 700px) {
+      .section { padding: 60px 20px; }
+      #navbar { padding: 0 20px; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .feature-strip { padding: 20px; }
+      .feature-strip-inner { flex-direction: column; gap: 16px; }
+      .feature-item { border-right: none; border-bottom: 1px solid rgba(245,230,211,.1); padding: 0 0 16px; }
+      .feature-item:last-child { border: none; padding-bottom: 0; }
+      .hero-content { padding: 80px 20px 52px; }
+      .about-grid { grid-template-columns: 1fr; }
+      .about-pillars { grid-template-columns: 1fr; }
+      .menu-grid { grid-template-columns: 1fr; }
+      .galeri-grid { grid-template-columns: 1fr 1fr; }
+      .galeri-item.tall { grid-row: auto; }
+      .testi-grid { grid-template-columns: 1fr; }
+      .kontak-grid { grid-template-columns: 1fr; }
+      .reservasi-inner { grid-template-columns: 1fr; gap: 36px; }
+      .form-grid-2 { grid-template-columns: 1fr; }
+      .form-full { grid-column: 1; }
+      .footer-top { grid-template-columns: 1fr; gap: 28px; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+      .splash-title { font-size: 2.8rem; }
+    }
+  </style>
+</head>
+<body class="loading">
+
+  <!-- ============================================================
+       TOAST
+  ============================================================ -->
+  <div id="toast"></div>
+
+  <!-- ============================================================
+       SPLASH SCREEN
+  ============================================================ -->
+  <div id="splash">
+    <div class="splash-bg"></div>
+    <div class="splash-overlay"></div>
+
+    <div class="splash-content">
+      <div class="splash-tagline">Sejak 2012 · Yogyakarta</div>
+
+      <h1 class="splash-title">
+        Angkringan<br><em>Sego</em>
+      </h1>
+
+      <p class="splash-sub">Cita Rasa Nusantara dengan Sentuhan Modern</p>
+      <div class="splash-divider"></div>
+
+      <button id="btn-masuk" class="splash-btn ripple-btn">
+        <span>Lihat Menu Kami</span>
+      </button>
+    </div>
+
+    <div class="splash-scroll">
+      <div class="splash-scroll-text">Scroll</div>
+      <div class="scroll-mouse"><div class="scroll-dot"></div></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MAIN SITE
+  ============================================================ -->
+  <div id="site">
+
+    <!-- NAVBAR -->
+    <nav id="navbar">
+      <a class="nav-brand" href="#hero">
+        <span class="nav-brand-main">Angkringan Sego</span>
+        <span class="nav-brand-sub">Nusantara Modern</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#hero">Beranda</a></li>
+        <li><a href="#about">Tentang Kami</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#galeri">Galeri</a></li>
+        <li><a href="#kontak">Kontak</a></li>
+        <li><a href="#reservasi" class="nav-cta">Reservasi</a></li>
+      </ul>
+
+      <button class="nav-hamburger" id="hamburger" aria-label="Buka menu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+
+    <!-- Mobile Nav Drawer -->
+    <div class="nav-drawer" id="nav-drawer">
+      <a href="#hero"      onclick="closeDrawer()">Beranda</a>
+      <a href="#about"     onclick="closeDrawer()">Tentang Kami</a>
+      <a href="#menu"      onclick="closeDrawer()">Menu</a>
+      <a href="#galeri"    onclick="closeDrawer()">Galeri</a>
+      <a href="#reservasi" onclick="closeDrawer()">Reservasi</a>
+      <a href="#kontak"    onclick="closeDrawer()">Kontak</a>
+    </div>
+
+    <!-- ======================================================
+         HERO SECTION
+    ====================================================== -->
+    <section id="hero">
+      <div class="hero-bg" id="heroBg"></div>
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <div class="hero-eyebrow">Angkringan Tradisional Modern</div>
+
+        <h1 class="hero-heading">
+          Sajian Hangat,<br>Kenangan <em>Abadi</em>
+        </h1>
+
+        <p class="hero-desc">
+          Nikmati cita rasa masakan nusantara otentik dalam suasana angkringan
+          yang nyaman, hangat, dan penuh kearifan budaya lokal.
+        </p>
+
+        <div class="hero-cta">
+          <a href="#menu" class="btn btn-gold ripple-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"></path></svg>
+            Lihat Menu
+          </a>
+          <a href="#reservasi" class="btn btn-outline-light ripple-btn">
+            Reservasi Meja
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURE STRIP -->
+    <div class="feature-strip">
+      <div class="feature-strip-inner">
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+          </div>
+          <div>
+            <div class="feature-label">Buka Setiap Hari</div>
+            <div class="feature-desc">09.00 – 22.00 WIB</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8C8 10 5.9 16.17 3.82 19.5c-.19.32.15.69.49.54L12 16M17 8l4 9M17 8l-5-5M9 18l1.5 3M14 16l1 5"/></svg>
+          </div>
+          <div>
+            <div class="feature-label">100% Halal</div>
+            <div class="feature-desc">Bahan segar pilihan</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div>
+            <div class="feature-label">Reservasi Mudah</div>
+            <div class="feature-desc">Online atau via WhatsApp</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </div>
+          <div>
+            <div class="feature-label">5000+ Pelanggan</div>
+            <div class="feature-desc">Setia &amp; puas setiap saat</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         TENTANG KAMI
+    ====================================================== -->
+    <section id="about" class="section">
+      <div class="section-inner">
+        <div class="about-grid">
+
+          <!-- Image -->
+          <div class="about-img-wrap reveal-left">
+            <img
+              src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=900&auto=format&fit=crop&q=80"
+              alt="Interior Angkringan Sego"
+              loading="lazy"
+            />
+            <div class="about-badge">
+              <div class="about-badge-num">12+</div>
+              <div class="about-badge-label">Tahun Berdiri</div>
+            </div>
+          </div>
+
+          <!-- Text -->
+          <div class="about-text reveal-right">
+            <div class="section-eyebrow">Tentang Kami</div>
+            <h2 class="section-title">
+              Warisan Rasa<br>yang <em>Tak Lekang</em> Waktu
+            </h2>
+
+            <p class="about-body">
+              <strong>Angkringan Sego</strong> lahir dari kecintaan mendalam terhadap kuliner tradisional nusantara.
+              Berdiri sejak 2012, kami hadir sebagai jembatan antara kearifan lokal dan selera modern —
+              menyajikan hidangan autentik yang memanggil kenangan, dibungkus dalam suasana yang hangat dan bersahabat.
+            </p>
+
+            <p class="about-body">
+              Setiap hidangan kami diracik menggunakan <strong>bahan-bahan segar pilihan</strong>,
+              rempah nusantara berkualitas, dan resep turun-temurun yang kami jaga dengan penuh kebanggaan.
+              Bukan sekadar makan — ini adalah pengalaman budaya yang kami persembahkan untuk Anda.
+            </p>
+
+            <div class="about-pillars">
+              <div class="pillar">
+                <div class="pillar-icon">🌿</div>
+                <div class="pillar-title">Bahan Segar</div>
+                <div class="pillar-desc">Dipilih setiap pagi dari pasar lokal terpercaya</div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-icon">🍲</div>
+                <div class="pillar-title">Resep Otentik</div>
+                <div class="pillar-desc">Warisan nenek moyang yang dijaga turun-temurun</div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-icon">✨</div>
+                <div class="pillar-title">Suasana Nyaman</div>
+                <div class="pillar-desc">Desain modern dengan nuansa tradisional hangat</div>
+              </div>
+              <div class="pillar">
+                <div class="pillar-icon">🤝</div>
+                <div class="pillar-title">Pelayanan Ramah</div>
+                <div class="pillar-desc">Tim kami siap menyambut Anda bak tamu istimewa</div>
+              </div>
+            </div>
+
+            <a href="#reservasi" class="btn btn-brown" style="margin-top:12px; align-self:flex-start;">
+              Reservasi Sekarang
+            </a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         MENU
+    ====================================================== -->
+    <section id="menu" class="section">
+      <div class="section-inner">
+
+        <div class="reveal">
+          <div class="section-eyebrow">Pilihan Menu</div>
+          <h2 class="section-title">Sajian <em>Istimewa</em> Kami</h2>
+          <p class="section-sub">
+            Dari hidangan tradisional yang menghangatkan hati hingga sajian nusantara favorit —
+            semuanya dimasak dengan cinta dan rempah pilihan.
+          </p>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="menu-tabs reveal">
+          <button class="tab-btn active" data-filter="all">Semua Menu</button>
+          <button class="tab-btn" data-filter="utama">Makanan Utama</button>
+          <button class="tab-btn" data-filter="minuman">Minuman</button>
+          <button class="tab-btn" data-filter="jajanan">Jajanan</button>
+        </div>
+
+        <!-- Menu Grid -->
+        <div class="menu-grid" id="menuGrid">
+
+          <!-- 1 Bakso -->
+          <div class="menu-card reveal" data-category="utama">
+            <div class="menu-card-img">
+              <img src="https://images.unsplash.com/photo-1585032226651-759b368d7246?w=600&auto=format&fit=crop&q=80" alt="Bakso Spesial" loading="lazy" />
+              <span class="menu-card-badge">Terlaris</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-name">Bakso Spesial</div>
+              <div class="menu-card-desc">Bakso sapi asli berukuran besar, kuah kaldu bening kaya rempah, disajikan dengan mie, tahu, dan pelengkap segar.</div>
+              <div class="menu-card-footer">
+                <div class="menu-price">Rp 18.000</div>
+                <button class="btn-pesan ripple-btn" onclick="pesanMenu('Bakso Spesial')">Pesan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 Mie Ayam -->
+          <div class="menu-card reveal" data-category="utama" style="transition-delay:.06s">
+            <div class="menu-card-img">
+              <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&auto=format&fit=crop&q=80" alt="Mie Ayam" loading="lazy" />
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-name">Mie Ayam Kampung</div>
+              <div class="menu-card-desc">Mie kenyal buatan sendiri dengan topping ayam kampung suwir berbumbu, caisim, dan taburan bawang goreng renyah.</div>
+              <div class="menu-card-footer">
+                <div class="menu-price">Rp 15.000</div>
+                <button class="btn-pesan ripple-btn" onclick="pesanMenu('Mie Ayam Kampung')">Pesan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Sego Pecel -->
+          <div class="menu-card reveal" data-category="utama" style="transition-delay:.12s">
+            <div class="menu-card-img">
+              <img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&auto=format&fit=crop&q=80" alt="Sego Pecel" loading="lazy" />
+              <span class="menu-card-badge">Favorit</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-name">Sego Pecel Madiun</div>
+              <div class="menu-card-desc">Nasi putih pulen dengan aneka sayuran rebus segar, disiram bumbu kacang pedas manis khas Madiun yang autentik.</div>
+              <div class="menu-card-footer">
+                <div class="menu-price">Rp 12.000</div>
+                <button class="btn-pesan ripple-btn" onclick="pesanMenu('Sego Pecel Madiun')">Pesan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Sego Kucing -->
+          <div class="menu-card reveal" data-category="utama" style="transition-delay:.18s">
+            <div class="menu-card-img">
+              <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80" alt="Sego Kucing" loading="lazy" />
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-name">Sego Kucing</div>
+              <div class="menu-card-desc">Nasi putih khas angkringan dalam porsi unik, dilengkapi lauk tempe orek, ikan teri, dan sambel merah memikat.</div>
+              <div class="menu-card-footer">
+                <div class="menu-price">Rp 8.000</div>
+                <button class="btn-pesan ripple-btn" onclick="pesanMenu('Sego Kucing')">Pesan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Ayam Penyet -->
+          <div class="menu-card reveal" data-category="utama" style="transition-delay:.24s">
+            <div class="menu-card-img">
+              <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=600&auto=format&fit=crop&q=80" alt="Ayam Penyet" loading="lazy" />
+              <span class="menu-card-badge">Spesial</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-name">Ayam Penyet</div>
+              <div class="menu-card-desc">Ayam goreng crispy dipenyet dengan sambal bawang merah petai yang harum, disajikan lalapan segar dan tempe.</div>
+              <div class="menu-card-footer">
+                <div class="menu-price">Rp 22.000</div>
+                <button class="btn-pesan ripple-btn" onclick="pesanMenu('Ayam Penyet')">Pesan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 Gudeg -->
+          <div class="menu-card reveal" data-category="utama" style="transition-delay:.3s">
+            <div class="menu-card-img">
+              <img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=600&auto=format&fit=crop&q=80" alt="Gudeg Jogja" loading="lazy" />
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-name">Gudeg Jogja</div>
+              <div class="menu-card-desc">Gudeg nangka muda dimasak 8 jam dengan santan dan rempah pilihan, disajikan areh kental, telur, dan krecek pedas.</div>
+              <div class="menu-card-footer">
+                <div class="menu-price">Rp 20.000</div>
+                <button class="btn-pesan ripple-btn" onclick="pesanMenu('Gudeg Jogja')">Pesan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7 Wedang Jahe -->
+          <div class="menu-card reveal" data-category="minuman" style="transition-delay:.36s">
+            <div class="menu-card-img">
+              <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=600&auto=format&fit=crop&q=80" alt="Wedang Jahe" loading="lazy" />
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-name">Wedang Jahe Rempah</div>
+              <div class="menu-card-desc">Minuman tradisional jahe segar dipadu sereh, kayu manis, dan pandan — menghangatkan dari dalam.</div>
+              <div class="menu-card-footer">
+                <div class="menu-price">Rp 8.000</div>
+                <button class="btn-pesan ripple-btn" onclick="pesanMenu('Wedang Jahe Rempah')">Pesan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8 Es Dawet -->
+          <div class="menu-card reveal" data-category="minuman" style="transition-delay:.42s">
+            <div class="menu-card-img">
+              <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&auto=format&fit=crop&q=80" alt="Es Dawet" loading="lazy" />
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-name">Es Dawet Ayu</div>
+              <div class="menu-card-desc">Dawet hijau kenyal dalam santan segar gurih, sirop gula jawa cokelat, dan es batu serut — kesegaran khas nusantara.</div>
+              <div class="menu-card-footer">
+                <div class="menu-price">Rp 10.000</div>
+                <button class="btn-pesan ripple-btn" onclick="pesanMenu('Es Dawet Ayu')">Pesan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9 Jadah Tempe -->
+          <div class="menu-card reveal" data-category="jajanan" style="transition-delay:.48s">
+            <div class="menu-card-img">
+              <img src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=600&auto=format&fit=crop&q=80" alt="Jajanan" loading="lazy" />
+              <span class="menu-card-badge">Khas</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-name">Jadah Tempe Bakar</div>
+              <div class="menu-card-desc">Jadah ketan putih legit dipadukan tempe bacem manis berbumbu, dipanggang di atas arang — cita rasa Kaliurang otentik.</div>
+              <div class="menu-card-footer">
+                <div class="menu-price">Rp 6.000</div>
+                <button class="btn-pesan ripple-btn" onclick="pesanMenu('Jadah Tempe Bakar')">Pesan</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         RESERVASI
+    ====================================================== -->
+    <section id="reservasi" class="section">
+      <div class="section-inner">
+        <div class="reservasi-inner">
+
+          <!-- Info -->
+          <div class="reservasi-info">
+            <div>
+              <div class="section-eyebrow">Reservasi</div>
+              <h2 class="section-title" style="color:var(--cream)">
+                Pesan Meja<br><em>Anda Sekarang</em>
+              </h2>
+              <p class="section-sub">
+                Kami siap menyambut Anda. Reservasi lebih awal untuk memastikan
+                tempat terbaik yang telah kami siapkan dengan sepenuh hati.
+              </p>
+            </div>
+
+            <div class="reservasi-feature">
+              <div class="res-feat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </div>
+              <div>
+                <div class="res-feat-title">Reservasi Fleksibel</div>
+                <div class="res-feat-desc">Pesan hingga H-1 kedatangan. Pembatalan gratis maksimal 2 jam sebelum jadwal.</div>
+              </div>
+            </div>
+
+            <div class="reservasi-feature">
+              <div class="res-feat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 5.55 5.55l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="res-feat-title">Konfirmasi Cepat</div>
+                <div class="res-feat-desc">Tim kami akan menghubungi Anda via WhatsApp dalam 30 menit setelah reservasi diterima.</div>
+              </div>
+            </div>
+
+            <div class="reservasi-feature">
+              <div class="res-feat-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="res-feat-title">Kapasitas 80 Orang</div>
+                <div class="res-feat-desc">Tersedia area lesehan, meja reguler, dan area private untuk gathering kecil.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Form -->
+          <div class="res-form-wrap reveal">
+            <form id="resForm" novalidate>
+              <div class="form-grid-2">
+
+                <div class="form-group full">
+                  <label class="form-label" for="r-nama">Nama Lengkap <span>*</span></label>
+                  <input type="text" id="r-nama" class="form-input" placeholder="Masukkan nama lengkap Anda" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="r-hp">Nomor HP / WA <span>*</span></label>
+                  <input type="tel" id="r-hp" class="form-input" placeholder="08xxxxxxxxxx" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="r-jumlah">Jumlah Orang <span>*</span></label>
+                  <select id="r-jumlah" class="form-select">
+                    <option value="">Pilih jumlah</option>
+                    <option>1 Orang</option>
+                    <option>2 Orang</option>
+                    <option>3–4 Orang</option>
+                    <option>5–8 Orang</option>
+                    <option>9–15 Orang</option>
+                    <option>16–30 Orang</option>
+                    <option>31+ Orang</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="r-tanggal">Tanggal <span>*</span></label>
+                  <input type="date" id="r-tanggal" class="form-input" />
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="r-jam">Jam Kedatangan <span>*</span></label>
+                  <select id="r-jam" class="form-select">
+                    <option value="">Pilih jam</option>
+                    <option>09.00 WIB</option>
+                    <option>10.00 WIB</option>
+                    <option>11.00 WIB</option>
+                    <option>12.00 WIB</option>
+                    <option>13.00 WIB</option>
+                    <option>14.00 WIB</option>
+                    <option>15.00 WIB</option>
+                    <option>16.00 WIB</option>
+                    <option>17.00 WIB</option>
+                    <option>18.00 WIB</option>
+                    <option>19.00 WIB</option>
+                    <option>20.00 WIB</option>
+                    <option>21.00 WIB</option>
+                  </select>
+                </div>
+
+                <div class="form-group full">
+                  <label class="form-label" for="r-catatan">Catatan Tambahan</label>
+                  <textarea id="r-catatan" class="form-textarea" placeholder="Misalnya: area lesehan, acara ulang tahun, alergi makanan tertentu..."></textarea>
+                </div>
+
+              </div>
+
+              <button type="submit" class="form-submit ripple-btn">
+                Booking Sekarang →
+              </button>
+
+              <div class="form-success" id="resSuccess">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                Reservasi berhasil! Tim kami akan segera menghubungi Anda. Terima kasih 🙏
+              </div>
+
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         GALERI
+    ====================================================== -->
+    <section id="galeri" class="section">
+      <div class="section-inner">
+
+        <div class="reveal" style="text-align:center; max-width:100%">
+          <div class="section-eyebrow" style="justify-content:center">Galeri</div>
+          <h2 class="section-title" style="text-align:center">Suasana <em>Angkringan Sego</em></h2>
+          <p class="section-sub" style="text-align:center; margin:0 auto 56px">Sekilas pandang suasana, interior, dan sajian terbaik kami yang selalu memanjakan mata.</p>
+        </div>
+
+        <div class="galeri-grid reveal">
+
+          <div class="galeri-item tall">
+            <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=700&auto=format&fit=crop&q=80" alt="Interior Restoran" loading="lazy" />
+            <div class="galeri-overlay"><span class="galeri-caption">Interior Hangat</span></div>
+          </div>
+
+          <div class="galeri-item">
+            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=700&auto=format&fit=crop&q=80" alt="Suasana Malam" loading="lazy" />
+            <div class="galeri-overlay"><span class="galeri-caption">Suasana Malam</span></div>
+          </div>
+
+          <div class="galeri-item">
+            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=700&auto=format&fit=crop&q=80" alt="Sajian Pilihan" loading="lazy" />
+            <div class="galeri-overlay"><span class="galeri-caption">Sajian Pilihan</span></div>
+          </div>
+
+          <div class="galeri-item">
+            <img src="https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=700&auto=format&fit=crop&q=80" alt="Area Duduk" loading="lazy" />
+            <div class="galeri-overlay"><span class="galeri-caption">Area Lesehan</span></div>
+          </div>
+
+          <div class="galeri-item">
+            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=700&auto=format&fit=crop&q=80" alt="Menu Spesial" loading="lazy" />
+            <div class="galeri-overlay"><span class="galeri-caption">Menu Andalan</span></div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================
+         TESTIMONI
+    ====================================================== -->
+    <section id="testimoni" class="section">
+      <div class="section-inner">
+
+        <div class="reveal" style="text-align:center">
+          <div class="section-eyebrow" style="justify-content:center; color:var(--gold-light)">Kata Mereka</div>
+          <h2 class="section-title" style="color:var(--cream); text-align:center">Yang Pelanggan <em>Rasakan</em></h2>
+          <p class="section-sub" style="text-align:center; margin:0 auto 56px; color:rgba(245,230,211,.5)">Kepuasan Anda adalah kebanggaan terbesar kami.</p>
+        </div>
+
+        <div class="testi-grid">
+
+          <div class="testi-card reveal">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"Sego kucing-nya bikin nagih! Porsinya pas, rasanya autentik banget. Suasana angkringannya hangat dan nyaman, cocok buat ngobrol santai malam hari."</p>
+            <div class="testi-author">
+              <div class="testi-avatar">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" alt="Pelanggan" />
+              </div>
+              <div>
+                <div class="testi-name">Dewi Rahayu</div>
+                <div class="testi-role">Pelanggan Setia, Yogyakarta</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testi-card reveal" style="transition-delay:.1s">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"Gudeg-nya juara! Akhirnya ketemu gudeg yang benar-benar khas Jogja di tengah kota. Pelayanannya ramah, tempatnya bersih. Wajib balik lagi!"</p>
+            <div class="testi-author">
+              <div class="testi-avatar">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" alt="Pelanggan" />
+              </div>
+              <div>
+                <div class="testi-name">Budi Santoso</div>
+                <div class="testi-role">Food Blogger, Jakarta</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="testi-card reveal" style="transition-delay:.2s">
+            <div class="testi-stars">★★★★★</div>
+            <p class="testi-text">"Wedang jahe rempahnya luar biasa — hangat dan aromanya harum banget. Tempat yang pas untuk family gathering. Pasti akan kami rekomendasikan!"</p>
+            <div class="testi-author">
+              <div class="testi-avatar">
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop&q=80" alt="Pelanggan" />
+              </div>
+              <div>
+                <div class="testi-name">Siti Aminah</div>
+                <div class="testi-role">Ibu Rumah Tangga, Solo</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================
+         KONTAK
+    ====================================================== -->
+    <section id="kontak" class="section">
+      <div class="section-inner">
+
+        <div class="reveal">
+          <div class="section-eyebrow">Kontak</div>
+          <h2 class="section-title">Temukan <em>Kami</em></h2>
+          <p class="section-sub">Kami selalu terbuka untuk Anda — datang langsung, hubungi via WA, atau kirimkan pesan. Kami siap melayani.</p>
+        </div>
+
+        <div class="kontak-grid">
+
+          <!-- Kontak Items -->
+          <div class="kontak-items reveal-left">
+
+            <div class="kontak-item">
+              <div class="kontak-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </div>
+              <div>
+                <div class="kontak-label">Alamat</div>
+                <div class="kontak-value">Jl. Malioboro No. 12, Gedongtengen,<br>Yogyakarta 55271, Indonesia</div>
+              </div>
+            </div>
+
+            <div class="kontak-item">
+              <div class="kontak-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 5.55 5.55l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+              </div>
+              <div>
+                <div class="kontak-label">Nomor HP / WhatsApp</div>
+                <div class="kontak-value">+62 812-3456-7890</div>
+              </div>
+            </div>
+
+            <div class="kontak-item">
+              <div class="kontak-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </div>
+              <div>
+                <div class="kontak-label">Email</div>
+                <div class="kontak-value">halo@angkringan-sego.id</div>
+              </div>
+            </div>
+
+            <div class="kontak-item">
+              <div class="kontak-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+              </div>
+              <div>
+                <div class="kontak-label">Jam Operasional</div>
+                <div class="kontak-value">Senin – Minggu: 09.00 – 22.00 WIB<br><span style="color:var(--text-muted); font-size:.82rem">Terakhir order jam 21.30 WIB</span></div>
+              </div>
+            </div>
+
+            <a href="https://wa.me/6281234567890?text=Halo%20Angkringan%20Sego%2C%20saya%20ingin%20reservasi" target="_blank" class="btn-wa ripple-btn">
+              <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Chat WhatsApp
+            </a>
+
+          </div>
+
+          <!-- Map -->
+          <div class="kontak-map reveal-right">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3952.835897940842!2d110.36266561477388!3d-7.792635994377286!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a58348e6a6adf%3A0x3027a76e352d9600!2sJl.%20Malioboro%2C%20Gedong%20Tengen%2C%20Kota%20Yogyakarta%2C%20Daerah%20Istimewa%20Yogyakarta!5e0!3m2!1sid!2sid!4v1677654321000!5m2!1sid!2sid"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Lokasi Angkringan Sego di Google Maps">
+            </iframe>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================
+         FOOTER
+    ====================================================== -->
+    <footer id="footer">
+      <div class="footer-inner">
+
+        <div class="footer-top">
+          <div class="footer-brand">
+            <div class="footer-logo">Angkringan <em>Sego</em></div>
+            <p class="footer-tagline">
+              Menjaga cita rasa nusantara dengan sepenuh hati, menyajikan pengalaman kuliner
+              yang hangat dan tak terlupakan sejak 2012.
+            </p>
+            <div class="footer-socials">
+              <!-- Instagram -->
+              <a href="#" class="social-btn" title="Instagram">
+                <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+              </a>
+              <!-- Facebook -->
+              <a href="#" class="social-btn" title="Facebook">
+                <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              </a>
+              <!-- TikTok -->
+              <a href="#" class="social-btn" title="TikTok">
+                <svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+              </a>
+              <!-- YouTube -->
+              <a href="#" class="social-btn" title="YouTube">
+                <svg viewBox="0 0 24 24"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="footer-col">
+            <h4>Navigasi</h4>
+            <ul class="footer-links">
+              <li><a href="#hero">Beranda</a></li>
+              <li><a href="#about">Tentang Kami</a></li>
+              <li><a href="#menu">Menu</a></li>
+              <li><a href="#galeri">Galeri</a></li>
+              <li><a href="#kontak">Kontak</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Menu Populer</h4>
+            <ul class="footer-links">
+              <li><a href="#menu">Bakso Spesial</a></li>
+              <li><a href="#menu">Gudeg Jogja</a></li>
+              <li><a href="#menu">Sego Pecel</a></li>
+              <li><a href="#menu">Ayam Penyet</a></li>
+              <li><a href="#menu">Wedang Jahe</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>Info</h4>
+            <ul class="footer-links">
+              <li><a href="#reservasi">Reservasi</a></li>
+              <li><a href="#kontak">Hubungi Kami</a></li>
+              <li><a href="#">Kebijakan Privasi</a></li>
+              <li><a href="#">Syarat &amp; Ketentuan</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p class="footer-copy">© 2026 <span>Angkringan Sego</span>. Semua hak dilindungi. Yogyakarta, Indonesia.</p>
+          <p class="footer-copy">Dibuat dengan <span>♥</span> untuk pecinta kuliner nusantara</p>
+        </div>
+
+      </div>
+    </footer>
+
+  </div><!-- end #site -->
+
+  <!-- ============================================================
+       JAVASCRIPT
+  ============================================================ -->
+  <script>
+    'use strict';
+
+    /* ============================================================
+       1. SPLASH SCREEN
+    ============================================================ */
+    const splash   = document.getElementById('splash');
+    const site     = document.getElementById('site');
+    const btnMasuk = document.getElementById('btn-masuk');
+
+    // Auto dismiss splash after 4s or on button click
+    function dismissSplash() {
+      splash.classList.add('exit');
+      document.body.classList.remove('loading');
+      site.classList.add('visible');
+      setTimeout(() => {
+        splash.style.display = 'none';
+        initObserver(); // Start scroll observer once site is visible
+      }, 1000);
+    }
+
+    btnMasuk.addEventListener('click', () => {
+      dismissSplash();
+      setTimeout(() => {
+        document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+      }, 600);
+    });
+
+    // Hero bg parallax start
+    const heroBg = document.getElementById('heroBg');
+    setTimeout(() => { heroBg.classList.add('loaded'); }, 100);
+
+    /* ============================================================
+       2. NAVBAR
+    ============================================================ */
+    const navbar    = document.getElementById('navbar');
+    const hamburger = document.getElementById('hamburger');
+    const navDrawer = document.getElementById('nav-drawer');
+
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('open');
+      navDrawer.classList.toggle('open');
+    });
+
+    function closeDrawer() {
+      hamburger.classList.remove('open');
+      navDrawer.classList.remove('open');
+    }
+
+    /* ============================================================
+       3. RIPPLE EFFECT
+    ============================================================ */
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('.ripple-btn');
+      if (!btn) return;
+      const circle   = document.createElement('span');
+      const diameter = Math.max(btn.clientWidth, btn.clientHeight);
+      const rect     = btn.getBoundingClientRect();
+      circle.classList.add('ripple');
+      circle.style.cssText = `width:${diameter}px;height:${diameter}px;left:${e.clientX - rect.left - diameter/2}px;top:${e.clientY - rect.top - diameter/2}px`;
+      btn.querySelector('.ripple')?.remove();
+      btn.appendChild(circle);
+    });
+
+    /* ============================================================
+       4. INTERSECTION OBSERVER (scroll reveal)
+    ============================================================ */
+    function initObserver() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal, .reveal-left, .reveal-right')
+        .forEach(el => observer.observe(el));
+    }
+
+    /* ============================================================
+       5. MENU FILTER TABS
+    ============================================================ */
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const menuCards = document.querySelectorAll('#menuGrid .menu-card');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+
+        menuCards.forEach((card, i) => {
+          const cat = card.dataset.category;
+          const show = filter === 'all' || cat === filter;
+          card.style.transition = `opacity .3s ${i * 0.04}s ease, transform .3s ${i * 0.04}s ease, box-shadow .4s ease`;
+          if (show) {
+            card.classList.remove('hidden');
+            card.style.opacity = '1';
+            card.style.transform = '';
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    /* ============================================================
+       6. PESAN MENU
+    ============================================================ */
+    function pesanMenu(nama) {
+      const waUrl = `https://wa.me/6281234567890?text=Halo%20Angkringan%20Sego%2C%20saya%20ingin%20memesan%20${encodeURIComponent(nama)}%20%F0%9F%8D4`;
+      window.open(waUrl, '_blank');
+    }
+
+    /* ============================================================
+       7. TOAST NOTIFICATION
+    ============================================================ */
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    /* ============================================================
+       8. RESERVASI FORM VALIDATION
+    ============================================================ */
+    const resForm   = document.getElementById('resForm');
+    const resSuccess = document.getElementById('resSuccess');
+
+    // Set min date to today
+    const todayStr = new Date().toISOString().split('T')[0];
+    document.getElementById('r-tanggal').min = todayStr;
+    document.getElementById('r-tanggal').value = todayStr;
+
+    resForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const fields = [
+        { id: 'r-nama',   label: 'Nama Lengkap' },
+        { id: 'r-hp',     label: 'Nomor HP'      },
+        { id: 'r-jumlah', label: 'Jumlah Orang'  },
+        { id: 'r-tanggal',label: 'Tanggal'       },
+        { id: 'r-jam',    label: 'Jam Kedatangan' },
+      ];
+
+      // Clear errors
+      fields.forEach(f => document.getElementById(f.id).classList.remove('error'));
+
+      let valid = true;
+      let firstError = null;
+
+      for (const f of fields) {
+        const el = document.getElementById(f.id);
+        if (!el.value.trim()) {
+          el.classList.add('error');
+          if (!firstError) firstError = el;
+          valid = false;
+        }
+      }
+
+      // Phone validation
+      const hpEl   = document.getElementById('r-hp');
+      const digits = hpEl.value.replace(/\D/g, '');
+      if (digits.length < 10) {
+        hpEl.classList.add('error');
+        if (!firstError) firstError = hpEl;
+        valid = false;
+      }
+
+      if (!valid) {
+        showToast('⚠ Mohon lengkapi semua field yang wajib diisi.');
+        firstError?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstError?.animate([
+          { transform: 'translateX(-5px)' },{ transform: 'translateX(5px)' },
+          { transform: 'translateX(-4px)' },{ transform: 'translateX(4px)' },
+          { transform: 'translateX(0)' }
+        ], { duration: 300 });
+        return;
+      }
+
+      // Simulate submit
+      const submitBtn = resForm.querySelector('.form-submit');
+      submitBtn.textContent = 'Memproses...';
+      submitBtn.disabled = true;
+      submitBtn.style.opacity = '.7';
+
+      setTimeout(() => {
+        resSuccess.classList.add('show');
+        submitBtn.textContent = '✓ Reservasi Dikirim';
+        submitBtn.style.background = 'rgba(16,185,129,.8)';
+        submitBtn.style.opacity = '1';
+        resSuccess.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('🎉 Reservasi berhasil! Kami akan segera menghubungi Anda.');
+
+        setTimeout(() => {
+          resForm.reset();
+          document.getElementById('r-tanggal').value = todayStr;
+          resSuccess.classList.remove('show');
+          submitBtn.textContent = 'Booking Sekarang →';
+          submitBtn.style.background = '';
+          submitBtn.disabled = false;
+        }, 6000);
+      }, 1500);
+    });
+
+    /* ============================================================
+       9. PARALLAX (hero bg on scroll)
+    ============================================================ */
+    window.addEventListener('scroll', () => {
+      const scrolled = window.scrollY;
+      if (heroBg && scrolled < window.innerHeight) {
+        heroBg.style.transform = `translateY(${scrolled * 0.35}px) scale(1)`;
+      }
+    }, { passive: true });
+
+  </script>
+
+</body>
+</html>
